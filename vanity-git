@@ -1,0 +1,24 @@
+#!/bin/bash
+
+clear
+set -x
+
+if [ -z $1 ] ; then
+  printf "vanity-git (file)\n"
+  exit 1
+fi
+
+file "$1" || exit 1
+
+timeoffset=30
+curwd=$(pwd)
+
+while IFS= read -r i; do
+    echo "Ammending $i"
+    cd "$i" || exit 1
+    timeoffset=$((timeoffset+1))
+    #git commit --dry-run --amend --no-edit --date "$timeoffset minutes ago" || exit 1
+    git commit --amend --no-edit --date "$timeoffset minutes ago" || exit 1
+    git push --force -u origin || git push --force origin master || exit 1
+    cd ~/ || exit 1
+done < "$1"
